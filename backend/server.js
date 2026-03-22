@@ -3,6 +3,7 @@ const cors = require('cors');
 
 const app = express();
 
+// Middlewares
 app.use(express.json());
 app.use(cors());
 
@@ -10,14 +11,18 @@ app.use(cors());
 let pessoas = [];
 let idAtual = 1;
 
-// Rota teste
+// Rota de teste
 app.get('/', (req, res) => {
   res.send('API rodando 🚀');
 });
 
-// POST /pessoa
+// 📌 POST - Criar pessoa
 app.post('/pessoa', (req, res) => {
   const { nome, email, dataNascimento } = req.body;
+
+  if (!nome || !email || !dataNascimento) {
+    return res.status(400).json({ mensagem: 'Todos os campos são obrigatórios' });
+  }
 
   const novaPessoa = {
     id: idAtual++,
@@ -31,10 +36,12 @@ app.post('/pessoa', (req, res) => {
   res.status(201).json(novaPessoa);
 });
 
+// 📌 GET - Listar todas
 app.get('/pessoas', (req, res) => {
   res.json(pessoas);
 });
 
+// 📌 GET - Buscar por ID
 app.get('/pessoa/:id', (req, res) => {
   const id = parseInt(req.params.id);
 
@@ -47,6 +54,7 @@ app.get('/pessoa/:id', (req, res) => {
   res.json(pessoa);
 });
 
+// 📌 PUT - Atualizar pessoa
 app.put('/pessoa/:id', (req, res) => {
   const id = parseInt(req.params.id);
   const { nome, email, dataNascimento } = req.body;
@@ -57,6 +65,7 @@ app.put('/pessoa/:id', (req, res) => {
     return res.status(404).json({ mensagem: 'Pessoa não encontrada' });
   }
 
+  // Atualização parcial (melhor prática)
   pessoa.nome = nome ?? pessoa.nome;
   pessoa.email = email ?? pessoa.email;
   pessoa.dataNascimento = dataNascimento ?? pessoa.dataNascimento;
@@ -64,6 +73,7 @@ app.put('/pessoa/:id', (req, res) => {
   res.json(pessoa);
 });
 
+// 📌 DELETE - Remover pessoa
 app.delete('/pessoa/:id', (req, res) => {
   const id = parseInt(req.params.id);
 
@@ -78,6 +88,7 @@ app.delete('/pessoa/:id', (req, res) => {
   res.json({ mensagem: 'Pessoa removida com sucesso' });
 });
 
+// 🚀 Start do servidor
 app.listen(3000, () => {
   console.log('Servidor rodando em http://localhost:3000');
 });
